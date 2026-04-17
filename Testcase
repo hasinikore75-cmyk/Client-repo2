@@ -1,0 +1,43 @@
+@Test(priority = 1)
+public void validUserLogin() {
+    driver.get("https://app.example.com/login");
+
+    driver.findElement(By.id("email")).sendKeys("testuser@example.com");
+    driver.findElement(By.id("password")).sendKeys("Password@123");
+    driver.findElement(By.id("loginBtn")).click();
+
+    Assert.assertTrue(
+        driver.getCurrentUrl().contains("/dashboard"),
+        "User should be redirected to dashboard"
+    );
+}
+@Test(priority = 2)
+public void createNewRecord() {
+    driver.findElement(By.id("createRecordBtn")).click();
+
+    driver.findElement(By.id("title")).sendKeys("Test Record");
+    driver.findElement(By.id("description")).sendKeys("Automation record creation");
+    driver.findElement(By.id("saveRecordBtn")).click();
+
+    WebElement successMsg = driver.findElement(By.className("alert-success"));
+    Assert.assertTrue(successMsg.isDisplayed());
+}
+@Test(priority = 3)
+public void updateRecordStatus() {
+    driver.findElement(By.linkText("Test Record")).click();
+
+    Select statusDropdown = new Select(driver.findElement(By.id("status")));
+    statusDropdown.selectByValue("1"); // Approved
+
+    driver.findElement(By.id("updateBtn")).click();
+
+    WebElement historyTab = driver.findElement(By.id("historyTab"));
+    historyTab.click();
+
+    Assert.assertTrue(
+        driver.getPageSource().contains("Approved"),
+        "Status history should be recorded"
+    );
+}
+
+
